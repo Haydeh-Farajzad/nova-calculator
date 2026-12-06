@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA - نسخه ۴۵ | محاسبه‌گر هندسی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap">
+  <style>
+    :root {
+      --bg:#f3f5fb; --surface:#ffffff; --surface-2:#f3f5fb; --ink:#1b1f3b; --muted:#5b6180; --line:#e1e5f2;
+      --brand:#6d4aff; --on-accent:#ffffff; --ok-bg:#e9f8f0; --ok-ink:#0b5b3a; --shadow:0 1px 2px rgba(27,31,59,.06), 0 8px 24px rgba(27,31,59,.06);
+      --err-bg:#fdecee; --err-ink:#9b1c2c; --err:#d92d3f; --c-discount:#d6336c; --c-loan:#0f8f80; --c-unit:#2563eb; --c-geometry:#b45309;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+        --bg:#0e1022; --surface:#171a33; --surface-2:#0e1022; --ink:#eef0ff; --muted:#a5aad0; --line:#2a2e52;
+        --brand:#9b82ff; --on-accent:#0e1022; --ok-bg:#12302a; --ok-ink:#b9f3d6; --shadow:none;
+        --err-bg:#3a1a24; --err-ink:#ffc2cb; --err:#ff6b7d; --c-discount:#ff7aa8; --c-loan:#4fd1bf; --c-unit:#7aa7ff; --c-geometry:#f5b45a;
+        color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin:0; padding:20px 16px 40px; font-family:"Vazirmatn","IRANSans",Tahoma,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; -webkit-text-size-adjust:100%; }
+    header { max-width:720px; margin:28px auto 4px; font-size:44px; font-weight:800; letter-spacing:.5px; color:var(--brand); text-align:start; }
+    h1 { max-width:720px; margin:0 auto; font-size:24px; font-weight:700; text-align:start; }
+    .subtitle { max-width:720px; margin:4px auto 24px; color:var(--muted); direction:ltr; text-align:end; font-size:14px; }
+    h2 { margin:0 0 6px; font-size:20px; }
+
+    .cards { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:720px; margin:0 auto 28px; }
+    @media (min-width:640px) { .cards { grid-template-columns:repeat(4,1fr); } }
+    .card { display:flex; flex-direction:column; align-items:flex-start; gap:12px; width:100%; padding:16px; font:inherit; font-size:16px; font-weight:600; text-align:start; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); cursor:pointer; transition:transform .15s, border-color .15s; }
+    .card:hover { border-color:var(--accent); transform:translateY(-2px); }
+    .card:active { transform:scale(.98); }
+    .card .ico { display:grid; place-items:center; width:44px; height:44px; font-size:22px; border-radius:12px; background:color-mix(in srgb, var(--accent) 16%, transparent); }
+    .card:nth-child(1), #discount-tool { --accent:var(--c-discount); }
+    .card:nth-child(2), #loan-tool { --accent:var(--c-loan); }
+    .card:nth-child(3), #unit-tool { --accent:var(--c-unit); }
+    .card:nth-child(4), #geometry-tool { --accent:var(--c-geometry); }
+
+    .tool { max-width:720px; margin:16px auto; padding:22px 20px; text-align:start; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:20px; box-shadow:var(--shadow); scroll-margin-top:16px; }
+    .tool > p { margin:0 0 14px; color:var(--muted); }
+    .geometry-tool { max-width:720px; }
+    .geometry-tool p { line-height:1.9; }
+    .geometry-tool .geometry-step { margin:14px 0; }
+    .geometry-tool label { display:block; margin:0 0 6px; font-weight:600; color:var(--ink); }
+    .geometry-tool .geometry-fields { margin:8px 0; }
+    .geometry-tool .geometry-note { margin:0 0 8px; color:var(--muted); font-size:13px; line-height:1.9; }
+
+    .tool label { display:block; margin:12px 0 0; font-size:14px; font-weight:600; color:var(--ink); }
+    .tool label + input { margin-top:6px; }
+    input, select { display:block; width:100%; min-height:48px; padding:10px 14px; margin:10px 0; font:inherit; font-size:16px; color:var(--ink); background:var(--surface-2); border:1.5px solid var(--line); border-radius:12px; transition:border-color .15s, box-shadow .15s; }
+    input::placeholder { color:var(--muted); opacity:.85; }
+    select { appearance:none; -webkit-appearance:none; padding-inline-end:40px; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%238a90b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left 14px center; }
+    input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+    #unit-tool div select { flex:1; min-width:0; margin:10px 0; }
+    #unit-tool div span { color:var(--muted); }
+
+    button:not(.card):not(.theme-btn) { width:100%; min-height:48px; margin-top:6px; padding:12px 22px; font:inherit; font-size:16px; font-weight:700; color:var(--on-accent); background:var(--accent); border:0; border-radius:12px; cursor:pointer; transition:filter .15s, transform .1s; }
+    button:not(.card):not(.theme-btn):hover { filter:brightness(1.08); }
+    button:not(.card):not(.theme-btn):active { transform:scale(.99); }
+    button:focus-visible, .card:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+
+    .result, .geometry-result { margin:16px 0 0; padding:14px 16px; font-size:16px; font-weight:600; line-height:1.9; color:var(--ok-ink); background:var(--ok-bg); border-radius:12px; border-inline-start:4px solid var(--accent); overflow-wrap:anywhere; }
+    .result:empty, .geometry-result:empty { display:none; }
+    .result.is-error, .geometry-result.is-error { color:var(--err-ink); background:var(--err-bg); border-inline-start-color:var(--err); }
+    #loan-result { white-space:pre-line; }
+    .geometry-result { text-align:start; font-weight:400; }
+    .geometry-result strong { font-weight:700; }
+    .geometry-tool .geometry-formula { color:var(--ink); margin-bottom:4px; }
+    .hint { margin:12px 0 0; color:var(--muted); font-size:13px; line-height:1.8; }
+    footer { max-width:720px; margin:36px auto 0; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; text-align:start; }
+    .creator-credit { display:inline-block; margin-top:5px; font-weight:600; }
+
+    .theme-switch { position:fixed; top:14px; left:14px; z-index:10; display:flex; gap:2px; padding:3px; background:var(--surface); border:1px solid var(--line); border-radius:999px; box-shadow:var(--shadow); }
+    .theme-btn { display:grid; place-items:center; width:38px; height:38px; padding:0; margin:0; color:var(--muted); background:transparent; border:0; border-radius:50%; cursor:pointer; transition:background .15s, color .15s; }
+    .theme-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .theme-btn[aria-pressed="true"] { color:var(--on-accent); background:var(--brand); }
+    .theme-btn:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+  </style>
+  <script>
+    function setTheme(t, save) {
+      document.documentElement.setAttribute('data-theme', t);
+      if (save) { try { localStorage.setItem('nova-theme', t); } catch (e) {} }
+      document.querySelectorAll('.theme-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === t)); });
+    }
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('nova-theme'); } catch (e) {}
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : (dark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <div class="theme-switch" role="group" aria-label="حالت نمایش">
+    <button type="button" class="theme-btn" data-theme="light" aria-label="حالت روشن" title="روشن" onclick="setTheme('light', true)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button type="button" class="theme-btn" data-theme="dark" aria-label="حالت تیره" title="تیره" onclick="setTheme('dark', true)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+  <header>NOVA</header>
+  <h1>ابزارهای هوشمند، همه در یک جا</h1>
+  <p class="subtitle">Smart tools, all in one place</p>
+
+  <section class="cards">
+    <button type="button" class="card" onclick="goTo('discount-tool')"><span class="ico" aria-hidden="true">🧮</span><span>محاسبه تخفیف</span></button>
+    <button type="button" class="card" onclick="goTo('loan-tool')"><span class="ico" aria-hidden="true">💳</span><span>محاسبه اقساط</span></button>
+    <button type="button" class="card" onclick="goTo('unit-tool')"><span class="ico" aria-hidden="true">📏</span><span>تبدیل واحد</span></button>
+    <button type="button" class="card" onclick="goTo('geometry-tool')"><span class="ico" aria-hidden="true">📐</span><span>محاسبه هندسی</span></button>
+  </section>
+
+  <section class="tool" id="discount-tool">
+    <h2>محاسبه تخفیف</h2>
+    <p>قیمت کالا و درصد تخفیف را وارد کن.</p>
+    <label for="price">قیمت کالا (تومان)</label>
+    <input id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۲٬۰۰۰٬۰۰۰">
+    <label for="discount">درصد تخفیف</label>
+    <input id="discount" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۱۵">
+    <button onclick="calculateDiscount()">محاسبه کن</button>
+    <h3 id="discount-result" class="result" aria-live="polite"></h3>
+  </section>
+
+  <section class="tool" id="loan-tool">
+    <h2>محاسبه اقساط وام</h2>
+    <p>مبلغ وام، سود سالانه و تعداد ماه‌ها را وارد کن.</p>
+    <label for="loan-amount">مبلغ وام (تومان)</label>
+    <input id="loan-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰">
+    <label for="annual-rate">درصد سود سالانه</label>
+    <input id="annual-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۱۸">
+    <label for="months">تعداد ماه‌های بازپرداخت</label>
+    <input id="months" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۱۲">
+    <button onclick="calculateLoan()">محاسبه اقساط</button>
+    <div id="loan-result" class="result" aria-live="polite"></div>
+    <p class="hint">محاسبه تقریبی بر اساس اقساط مساوی ماهانه است؛ کارمزد، بیمه و هزینه‌های بانکی احتمالی در آن نیست. قسط به تومان گرد می‌شود و مجموع بر اساس همان قسط گردشده حساب می‌شود.</p>
+  </section>
+
+  <section class="tool" id="unit-tool">
+    <h2>تبدیل واحد</h2>
+    <p>دسته و نوع تبدیل را انتخاب کن و مقدار را وارد کن.</p>
+    <select id="unit-category" aria-label="دستهٔ تبدیل" onchange="updateUnitOptions()">
+      <option value="length">طول</option>
+      <option value="weight">وزن</option>
+      <option value="temperature">دما</option>
+      <option value="time">زمان</option>
+      <option value="volume">حجم</option>
+    </select>
+    <label for="unit-value">مقدار</label>
+    <input id="unit-value" type="text" inputmode="decimal" autocomplete="off">
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="unit-from" aria-label="واحد مبدأ"></select>
+      <span>به</span>
+      <select id="unit-to" aria-label="واحد مقصد"></select>
+    </div>
+    <button onclick="convertUnit()">تبدیل کن</button>
+    <h3 id="unit-result" class="result" aria-live="polite"></h3>
+  </section>
+
+
+
+  <section class="tool geometry-tool" id="geometry-tool">
+    <h2>محاسبه هندسی</h2>
+    <p>نوع شکل و محاسبه را انتخاب کن، سپس اندازه‌ها را وارد کن تا نتیجه با فرمول و مراحل محاسبه نمایش داده شود.</p>
+    <div class="geometry-step">
+      <label for="geometry-category">۱. نوع شکل</label>
+      <select id="geometry-category" onchange="updateGeometryShapes()">
+        <option value="2d">اشکال دو‌بعدی — محیط و مساحت</option>
+        <option value="3d">اشکال سه‌بعدی — حجم و مساحت سطح</option>
+      </select>
+    </div>
+    <div class="geometry-step">
+      <label for="geometry-shape">۲. انتخاب شکل</label>
+      <select id="geometry-shape" onchange="updateGeometryCalculations()"></select>
+    </div>
+    <div class="geometry-step">
+      <label for="geometry-calculation">۳. نوع محاسبه</label>
+      <select id="geometry-calculation" onchange="renderGeometryFields()"></select>
+    </div>
+    <div class="geometry-step">
+      <label>۴. وارد کردن اندازه‌ها</label>
+      <p class="geometry-note">همه اندازه‌ها را بر حسب سانتی‌متر وارد کن.</p>
+      <div id="geometry-fields" class="geometry-fields"></div>
+    </div>
+    <button type="button" onclick="calculateGeometry()">محاسبه کن</button>
+    <div id="geometry-result" class="geometry-result" aria-live="polite"></div>
+  </section>
+
+  <footer>NOVA — ابزارهای ساده و کاربردی<br><span class="creator-credit">سازنده سایت: هایده فرج زاد<br>Created by: Haydeh Farajzad</span></footer>
+
+  <script>
+    // تبدیل ارقام فارسی/عربی به انگلیسی و بررسی سخت‌گیرانهٔ عدد.
+    // جداکنندهٔ هزارگان (, ٬ ،) فقط وقتی پذیرفته می‌شود که گروه‌ها سه‌رقمی باشند (مثل 1,500,000).
+    // ممیز اعشار: . یا ٫ یا / (برای هماهنگی با نمایش ۳/۱۴). فاصله و نوشته‌های دیگر نامعتبرند.
+    function parseNum(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      let t = String(raw).trim()
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[٫\/]/g, '.');
+      if (/[,٬،]/.test(t)) {
+        if (!/^-?\d{1,3}([,٬،]\d{3})+(\.\d+)?$/.test(t)) return NaN;
+        t = t.replace(/[,٬،]/g, '');
+      }
+      if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
+      return Number(t);
+    }
+
+    function fail(el, msg) { el.textContent = msg; el.classList.add('is-error'); }
+
+document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('.tool input')) return;
+      const btn = e.target.closest('.tool').querySelector('button');
+      if (btn) { e.preventDefault(); btn.click(); }
+    });
+
+    function goTo(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+    }
+
+    function calculateDiscount() {
+      const p = document.getElementById("price").value;
+      const d = document.getElementById("discount").value;
+      const result = document.getElementById("discount-result");
+      result.classList.remove("is-error");
+      const price = parseNum(p), discount = parseNum(d);
+      if (p === "" || d === "" || !Number.isFinite(price) || !Number.isFinite(discount) || price <= 0 || discount < 0 || discount > 100) {
+        fail(result, "لطفاً قیمت و درصد تخفیف را درست وارد کن."); return;
+      }
+      const finalPrice = price * (1 - discount / 100);
+      if (!Number.isFinite(finalPrice)) { fail(result, "مبلغ واردشده بیش از محدوده قابل محاسبه است."); return; }
+      result.textContent = "قیمت پس از تخفیف: " + finalPrice.toLocaleString("fa-IR", {maximumFractionDigits:2}) + " تومان";
+    }
+
+    function calculateLoan() {
+      const a = document.getElementById("loan-amount").value;
+      const r = document.getElementById("annual-rate").value;
+      const m = document.getElementById("months").value;
+      const result = document.getElementById("loan-result");
+      result.classList.remove("is-error");
+      const amount = parseNum(a), rate = parseNum(r), months = parseNum(m);
+      if (a === "" || r === "" || m === "" || !Number.isFinite(amount) || !Number.isFinite(rate) || amount <= 0 || rate < 0 || rate > 1000 || !Number.isInteger(months) || months < 1 || months > 600) {
+        fail(result, "لطفاً اطلاعات وام را درست وارد کن."); return;
+      }
+      const monthlyRate = rate / 100 / 12;
+      const payment = monthlyRate === 0 ? amount / months : amount * monthlyRate / (1 - Math.pow(1 + monthlyRate, -months));
+      let rounded = Math.round(payment);
+      if (rounded * months < amount) rounded = Math.ceil(payment);
+      const total = rounded * months;
+      if (!Number.isFinite(payment) || !Number.isFinite(total) || !Number.isFinite(total - amount)) {
+        fail(result, 'مبلغ یا نرخ واردشده بیش از محدوده قابل محاسبه است. لطفاً اعداد کوچک‌تری وارد کن.'); return;
+      }
+      const f = n => n.toLocaleString("fa-IR", {maximumFractionDigits:0});
+      if (monthlyRate === 0) {
+        // وام بدون سود: مجموع همان مبلغ وام است و سودی وجود ندارد
+        const exact = Number.isInteger(amount / months);
+        result.textContent = "قسط ماهانه: " + (exact ? "" : "حدود ") + f(rounded) + " تومان\n" +
+          "مجموع بازپرداخت: " + f(amount) + " تومان\n" +
+          "این وام بدون سود است.";
+        return;
+      }
+      result.textContent = "قسط ماهانه: " + f(rounded) + " تومان\n" +
+        "مجموع بازپرداخت: " + f(total) + " تومان\n" +
+        "مجموع سود: " + f(total - amount) + " تومان";
+    }
+
+    const NOVA_UNITS = {
+      length: { m: ['متر', 1], km: ['کیلومتر', 1000], cm: ['سانتی‌متر', 0.01], mm: ['میلی‌متر', 0.001], inch: ['اینچ', 0.0254], ft: ['فوت', 0.3048] },
+      weight: { kg: ['کیلوگرم', 1], g: ['گرم', 0.001], mg: ['میلی‌گرم', 0.000001], ton: ['تن', 1000], lb: ['پوند', 0.45359237] },
+      time: { sec: ['ثانیه', 1], min: ['دقیقه', 60], hour: ['ساعت', 3600], day: ['روز', 86400], week: ['هفته', 604800] },
+      volume: { l: ['لیتر', 1], ml: ['میلی‌لیتر', 0.001], m3: ['متر مکعب', 1000], cm3: ['سانتی‌متر مکعب', 0.001] },
+      temperature: { c: ['سلسیوس (°C)'], f: ['فارنهایت (°F)'], k: ['کلوین (K)'] }
+    };
+
+    function updateUnitOptions() {
+      const category = document.getElementById('unit-category').value;
+      const from = document.getElementById('unit-from');
+      const to = document.getElementById('unit-to');
+      const entries = Object.entries(NOVA_UNITS[category]);
+      from.innerHTML = '';
+      to.innerHTML = '';
+      entries.forEach(([key, info]) => {
+        const a = document.createElement('option'); a.value = key; a.textContent = info[0]; from.appendChild(a);
+        const b = document.createElement('option'); b.value = key; b.textContent = info[0]; to.appendChild(b);
+      });
+      if (entries.length > 1) to.selectedIndex = 1;
+      document.getElementById('unit-value').value = '';
+      document.getElementById('unit-result').textContent = '';
+    }
+
+    function convertUnit() {
+      const valueText = document.getElementById('unit-value').value;
+      const category = document.getElementById('unit-category').value;
+      const from = document.getElementById('unit-from').value;
+      const to = document.getElementById('unit-to').value;
+      const result = document.getElementById('unit-result');
+      result.classList.remove('is-error');
+      if (!Number.isFinite(parseNum(valueText))) {
+        fail(result, 'لطفاً یک مقدار عددی معتبر وارد کن.'); return;
+      }
+      const value = parseNum(valueText);
+      if (category !== 'temperature' && value < 0) { fail(result, 'برای طول، وزن، زمان و حجم، مقدار نمی‌تواند منفی باشد.'); return; }
+      if (category === 'temperature' && ((from === 'k' && value < 0) || (from === 'c' && value < -273.15) || (from === 'f' && value < -459.67))) { fail(result, 'دمای واردشده پایین‌تر از صفر مطلق است و مقدار معتبری نیست.'); return; }
+      let converted;
+      if (category === 'temperature') {
+        let celsius;
+        if (from === 'c') celsius = value;
+        else if (from === 'f') celsius = (value - 32) * 5 / 9;
+        else celsius = value - 273.15;
+        if (to === 'c') converted = celsius;
+        else if (to === 'f') converted = celsius * 9 / 5 + 32;
+        else converted = celsius + 273.15;
+      } else {
+        const baseValue = value * NOVA_UNITS[category][from][1];
+        converted = baseValue / NOVA_UNITS[category][to][1];
+      }
+      if (!Number.isFinite(converted)) { fail(result, 'این تبدیل ممکن نیست؛ ورودی را بررسی کن.'); return; }
+      const unitName = NOVA_UNITS[category][to][0];
+      const tiny = converted !== 0 && Math.abs(converted) < 1e-8;
+      const shown = tiny ? converted.toLocaleString('fa-IR', {maximumSignificantDigits:6}) : Number(converted.toFixed(8)).toLocaleString('fa-IR', {maximumFractionDigits:8});
+      result.textContent = 'نتیجه: ' + shown + ' ' + unitName;
+    }
+
+    // محاسبه‌گر هندسی؛ تمام محاسبات در همین صفحه و بدون اینترنت انجام می‌شوند.
+    function isTri(a,b,c){const e=1e-9*Math.max(a,b,c);return a+b>c+e&&a+c>b+e&&b+c>a+e;}
+    const PI = 3.14; // عدد پی در محاسبات هندسی (همان ۳/۱۴ که در مراحل نمایش داده می‌شود)
+    const GEOMETRY = {
+      '2d': {
+        square: {name:'مربع', calcs:{area:{label:'مساحت', fields:[['side','اندازه یک ضلع']], run:v=>({value:v.side*v.side, formula:'مساحت مربع = اندازه یک ضلع × خودش', steps:`${fmt(v.side)} × ${fmt(v.side)}` ,unit:'سانتی‌متر مربع'})}, perimeter:{label:'محیط',fields:[['side','اندازه یک ضلع']],run:v=>({value:4*v.side,formula:'محیط مربع = اندازه یک ضلع × ۴',steps:`${fmt(v.side)} × ۴`,unit:'سانتی‌متر'})}}},
+        rectangle:{name:'مستطیل',calcs:{area:{label:'مساحت',fields:[['length','طول'],['width','عرض']],run:v=>({value:v.length*v.width,formula:'مساحت مستطیل = طول × عرض',steps:`${fmt(v.length)} × ${fmt(v.width)}`,unit:'سانتی‌متر مربع'})},perimeter:{label:'محیط',fields:[['length','طول'],['width','عرض']],run:v=>({value:2*(v.length+v.width),formula:'محیط مستطیل = (طول + عرض) × ۲',steps:`(${fmt(v.length)} + ${fmt(v.width)}) × ۲`,unit:'سانتی‌متر'})}}},
+        triangle:{name:'مثلث معمولی',calcs:{area:{label:'مساحت (با سه ضلع)',fields:[['a','ضلع اول'],['b','ضلع دوم'],['c','ضلع سوم']],run:v=>{if(!isTri(v.a,v.b,v.c))throw Error('اندازه ضلع‌ها باید طوری باشند که بتوانند یک مثلث بسازند.');const h=(v.a+v.b+v.c)/2;return {value:Math.sqrt(h*(h-v.a)*(h-v.b)*(h-v.c)),formula:'نیم‌محیط مثلث = (ضلع اول + ضلع دوم + ضلع سوم) ÷ ۲؛ مساحت = ریشه دومِ (نیم‌محیط × (نیم‌محیط − ضلع اول) × (نیم‌محیط − ضلع دوم) × (نیم‌محیط − ضلع سوم))',steps:`نیم‌محیط = (${fmt(v.a)} + ${fmt(v.b)} + ${fmt(v.c)}) ÷ ۲ = ${fmt(h)}؛ سپس ریشه دومِ (${fmt(h)} × ${fmt(h-v.a)} × ${fmt(h-v.b)} × ${fmt(h-v.c)})`,unit:'سانتی‌متر مربع'};}},perimeter:{label:'محیط',fields:[['a','ضلع اول'],['b','ضلع دوم'],['c','ضلع سوم']],run:v=>{if(!isTri(v.a,v.b,v.c))throw Error('اندازه ضلع‌ها باید طوری باشند که بتوانند یک مثلث بسازند.');return {value:v.a+v.b+v.c,formula:'محیط مثلث = ضلع اول + ضلع دوم + ضلع سوم',steps:`${fmt(v.a)} + ${fmt(v.b)} + ${fmt(v.c)}`,unit:'سانتی‌متر'};}}}},
+        circle:{name:'دایره',calcs:{area:{label:'مساحت',fields:[['r','شعاع']],run:v=>({value:PI*v.r*v.r,formula:'مساحت دایره = عدد پی × شعاع × شعاع',steps:`۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)}`,unit:'سانتی‌متر مربع'})},perimeter:{label:'محیط دایره',fields:[['r','شعاع']],run:v=>({value:2*PI*v.r,formula:'محیط دایره = ۲ × عدد پی × شعاع',steps:`۲ × ۳/۱۴ × ${fmt(v.r)}`,unit:'سانتی‌متر'})}}},
+        semicircle:{name:'نیم‌دایره',calcs:{area:{label:'مساحت',fields:[['r','شعاع']],run:v=>({value:PI*v.r*v.r/2,formula:'مساحت نیم‌دایره = (عدد پی × شعاع × شعاع) ÷ ۲',steps:`(۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)}) ÷ ۲`,unit:'سانتی‌متر مربع'})},perimeter:{label:'محیط کامل نیم‌دایره',fields:[['r','شعاع']],run:v=>({value:PI*v.r+2*v.r,formula:'محیط نیم‌دایره = (عدد پی × شعاع) + قطر؛ قطر = ۲ × شعاع',steps:`(۳/۱۴ × ${fmt(v.r)}) + (۲ × ${fmt(v.r)})`,unit:'سانتی‌متر'})}}},
+        rhombus:{name:'لوزی',calcs:{area:{label:'مساحت',fields:[['d1','قطر بزرگ'],['d2','قطر کوچک']],run:v=>({value:v.d1*v.d2/2,formula:'مساحت لوزی = (قطر بزرگ × قطر کوچک) ÷ ۲',steps:`(${fmt(v.d1)} × ${fmt(v.d2)}) ÷ ۲`,unit:'سانتی‌متر مربع'})},perimeter:{label:'محیط',fields:[['side','اندازه یک ضلع']],run:v=>({value:4*v.side,formula:'محیط لوزی = اندازه یک ضلع × ۴',steps:`${fmt(v.side)} × ۴`,unit:'سانتی‌متر'})}}},
+        parallelogram:{name:'متوازی‌الاضلاع',calcs:{area:{label:'مساحت',fields:[['base','قاعده'],['height','ارتفاع']],run:v=>({value:v.base*v.height,formula:'مساحت متوازی‌الاضلاع = قاعده × ارتفاع',steps:`${fmt(v.base)} × ${fmt(v.height)}`,unit:'سانتی‌متر مربع'})},perimeter:{label:'محیط',fields:[['base','اندازه قاعده'],['side','اندازه ضلع کناری']],run:v=>({value:2*(v.base+v.side),formula:'محیط = (قاعده + ضلع کناری) × ۲',steps:`(${fmt(v.base)} + ${fmt(v.side)}) × ۲`,unit:'سانتی‌متر'})}}},
+        trapezoid:{name:'ذوزنقه',calcs:{area:{label:'مساحت',fields:[['a','قاعده بزرگ'],['b','قاعده کوچک'],['height','ارتفاع']],run:v=>{if(v.a<v.b)throw Error('قاعده بزرگ باید مساوی یا بزرگ‌تر از قاعده کوچک باشد.');return {value:(v.a+v.b)*v.height/2,formula:'مساحت ذوزنقه = ((قاعده بزرگ + قاعده کوچک) × ارتفاع) ÷ ۲',steps:`((${fmt(v.a)} + ${fmt(v.b)}) × ${fmt(v.height)}) ÷ ۲`,unit:'سانتی‌متر مربع'};}},perimeter:{label:'محیط',fields:[['a','قاعده بزرگ'],['b','قاعده کوچک'],['c','ضلع کناری اول'],['d','ضلع کناری دوم']],run:v=>{const diff=Math.abs(v.a-v.b),legs=Math.abs(v.c-v.d);if(diff===0?Math.abs(v.c-v.d)>1e-9:!(legs<diff&&diff<v.c+v.d))throw Error('این چهار اندازه نمی‌توانند یک ذوزنقهٔ واقعی بسازند. اندازهٔ قاعده‌ها یا ضلع‌های کناری را بررسی کن.');return {value:v.a+v.b+v.c+v.d,formula:'محیط ذوزنقه = قاعده بزرگ + قاعده کوچک + ضلع کناری اول + ضلع کناری دوم',steps:`${fmt(v.a)} + ${fmt(v.b)} + ${fmt(v.c)} + ${fmt(v.d)}`,unit:'سانتی‌متر'};}}}},
+        pentagon:{name:'پنج‌ضلعی منتظم',calcs:{perimeter:{label:'محیط',fields:[['side','اندازه یک ضلع']],run:v=>({value:5*v.side,formula:'محیط پنج‌ضلعی منتظم = اندازه یک ضلع × ۵',steps:`${fmt(v.side)} × ۵`,unit:'سانتی‌متر'})},area:{label:'مساحت (با آپوتِم)',fields:[['side','اندازه یک ضلع'],['apothem','فاصله مرکز تا وسط ضلع (آپوتِم)']],run:v=>{const expected=v.side/(2*Math.tan(Math.PI/5));if(Math.abs(v.apothem-expected)>expected*0.01)throw Error('برای پنج‌ضلعی منتظم، آپوتِم باید با اندازه ضلع سازگار باشد. مقدار تقریبی درست برای این ضلع: '+fmt(expected)+' سانتی‌متر.');return {value:5*v.side*v.apothem/2,formula:'مساحت چندضلعی منتظم = (محیط × آپوتِم) ÷ ۲',steps:`((${fmt(v.side)} × ۵) × ${fmt(v.apothem)}) ÷ ۲`,unit:'سانتی‌متر مربع'};}}}},
+        hexagon:{name:'شش‌ضلعی منتظم',calcs:{perimeter:{label:'محیط',fields:[['side','اندازه یک ضلع']],run:v=>({value:6*v.side,formula:'محیط شش‌ضلعی منتظم = اندازه یک ضلع × ۶',steps:`${fmt(v.side)} × ۶`,unit:'سانتی‌متر'})},area:{label:'مساحت',fields:[['side','اندازه یک ضلع']],run:v=>({value:3*Math.sqrt(3)*v.side*v.side/2,formula:'مساحت شش‌ضلعی منتظم = (۳ × ریشه دوم ۳ × ضلع × ضلع) ÷ ۲',steps:`(۳ × √۳ × ${fmt(v.side)} × ${fmt(v.side)}) ÷ ۲`,unit:'سانتی‌متر مربع'})}}},
+        octagon:{name:'هشت‌ضلعی منتظم',calcs:{perimeter:{label:'محیط',fields:[['side','اندازه یک ضلع']],run:v=>({value:8*v.side,formula:'محیط هشت‌ضلعی منتظم = اندازه یک ضلع × ۸',steps:`${fmt(v.side)} × ۸`,unit:'سانتی‌متر'})},area:{label:'مساحت (با آپوتِم)',fields:[['side','اندازه یک ضلع'],['apothem','فاصله مرکز تا وسط ضلع (آپوتِم)']],run:v=>{const expected=v.side/(2*Math.tan(Math.PI/8));if(Math.abs(v.apothem-expected)>expected*0.01)throw Error('برای هشت‌ضلعی منتظم، آپوتِم باید با اندازه ضلع سازگار باشد. مقدار تقریبی درست برای این ضلع: '+fmt(expected)+' سانتی‌متر.');return {value:4*v.side*v.apothem,formula:'مساحت چندضلعی منتظم = (محیط × آپوتِم) ÷ ۲',steps:`((${fmt(v.side)} × ۸) × ${fmt(v.apothem)}) ÷ ۲`,unit:'سانتی‌متر مربع'};}}}},
+        ellipse:{name:'بیضی',calcs:{area:{label:'مساحت',fields:[['a','نیم‌محور اول'],['b','نیم‌محور دوم']],run:v=>{return {value:PI*v.a*v.b,formula:'مساحت بیضی = عدد پی × نیم‌محور اول × نیم‌محور دوم',steps:`۳/۱۴ × ${fmt(v.a)} × ${fmt(v.b)}`,unit:'سانتی‌متر مربع'};}},perimeter:{label:'محیط تقریبی',fields:[['a','نیم‌محور اول'],['b','نیم‌محور دوم']],run:v=>{const value=PI*(3*(v.a+v.b)-Math.sqrt((3*v.a+v.b)*(v.a+3*v.b)));return {value,formula:'محیط بیضی تقریباً = عدد پی × [۳ × (نیم‌محور اول + نیم‌محور دوم) − ریشه دومِ ((۳ × نیم‌محور اول + نیم‌محور دوم) × (نیم‌محور اول + ۳ × نیم‌محور دوم))]',steps:`۳/۱۴ × [۳ × (${fmt(v.a)} + ${fmt(v.b)}) − √((${fmt(3*v.a+v.b)}) × (${fmt(v.a+3*v.b)}))]`,unit:'سانتی‌متر',note:'این فرمول، تقریب بسیار دقیقی از محیط بیضی است؛ محیط بیضی معمولاً فرمول ساده و دقیقِ بسته ندارد.'};}}}}
+      },
+      '3d': {
+        cube:{name:'مکعب',calcs:{volume:{label:'حجم',fields:[['side','اندازه یک ضلع']],run:v=>({value:v.side**3,formula:'حجم مکعب = ضلع × ضلع × ضلع',steps:`${fmt(v.side)} × ${fmt(v.side)} × ${fmt(v.side)}`,unit:'سانتی‌متر مکعب'})},surface:{label:'مساحت کل سطح',fields:[['side','اندازه یک ضلع']],run:v=>({value:6*v.side*v.side,formula:'مساحت کل سطح مکعب = ضلع × ضلع × ۶',steps:`${fmt(v.side)} × ${fmt(v.side)} × ۶`,unit:'سانتی‌متر مربع'})}}},
+        cuboid:{name:'مکعب مستطیل',calcs:{volume:{label:'حجم',fields:[['length','طول'],['width','عرض'],['height','ارتفاع']],run:v=>({value:v.length*v.width*v.height,formula:'حجم مکعب مستطیل = طول × عرض × ارتفاع',steps:`${fmt(v.length)} × ${fmt(v.width)} × ${fmt(v.height)}`,unit:'سانتی‌متر مکعب'})},surface:{label:'مساحت کل سطح',fields:[['length','طول'],['width','عرض'],['height','ارتفاع']],run:v=>({value:2*(v.length*v.width+v.length*v.height+v.width*v.height),formula:'مساحت کل سطح = ۲ × (طول×عرض + طول×ارتفاع + عرض×ارتفاع)',steps:`۲ × (${fmt(v.length)}×${fmt(v.width)} + ${fmt(v.length)}×${fmt(v.height)} + ${fmt(v.width)}×${fmt(v.height)})`,unit:'سانتی‌متر مربع'})}}},
+        sphere:{name:'کره',calcs:{volume:{label:'حجم',fields:[['r','شعاع']],run:v=>({value:4*PI*v.r**3/3,formula:'حجم کره = (۴ × عدد پی × شعاع × شعاع × شعاع) ÷ ۳',steps:`(۴ × ۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)} × ${fmt(v.r)}) ÷ ۳`,unit:'سانتی‌متر مکعب'})},surface:{label:'مساحت سطح',fields:[['r','شعاع']],run:v=>({value:4*PI*v.r*v.r,formula:'مساحت سطح کره = ۴ × عدد پی × شعاع × شعاع',steps:`۴ × ۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)}`,unit:'سانتی‌متر مربع'})}}},
+        hemisphere:{name:'نیم‌کره',calcs:{volume:{label:'حجم',fields:[['r','شعاع']],run:v=>({value:2*PI*v.r**3/3,formula:'حجم نیم‌کره = (۲ × عدد پی × شعاع × شعاع × شعاع) ÷ ۳',steps:`(۲ × ۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)} × ${fmt(v.r)}) ÷ ۳`,unit:'سانتی‌متر مکعب'})},curved:{label:'مساحت سطح خمیده',fields:[['r','شعاع']],run:v=>({value:2*PI*v.r*v.r,formula:'مساحت سطح خمیده نیم‌کره = ۲ × عدد پی × شعاع × شعاع',steps:`۲ × ۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)}`,unit:'سانتی‌متر مربع'})},surface:{label:'مساحت کل سطح (با قاعده)',fields:[['r','شعاع']],run:v=>({value:3*PI*v.r*v.r,formula:'مساحت کل نیم‌کره = ۳ × عدد پی × شعاع × شعاع',steps:`۳ × ۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)}`,unit:'سانتی‌متر مربع'})}}},
+        cylinder:{name:'استوانه',calcs:{volume:{label:'حجم',fields:[['r','شعاع قاعده'],['height','ارتفاع']],run:v=>({value:PI*v.r*v.r*v.height,formula:'حجم استوانه = عدد پی × شعاع × شعاع × ارتفاع',steps:`۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)} × ${fmt(v.height)}`,unit:'سانتی‌متر مکعب'})},curved:{label:'مساحت جانبی',fields:[['r','شعاع قاعده'],['height','ارتفاع']],run:v=>({value:2*PI*v.r*v.height,formula:'مساحت جانبی استوانه = ۲ × عدد پی × شعاع × ارتفاع',steps:`۲ × ۳/۱۴ × ${fmt(v.r)} × ${fmt(v.height)}`,unit:'سانتی‌متر مربع'})},surface:{label:'مساحت کل سطح',fields:[['r','شعاع قاعده'],['height','ارتفاع']],run:v=>({value:2*PI*v.r*(v.r+v.height),formula:'مساحت کل استوانه = ۲ × عدد پی × شعاع × (شعاع + ارتفاع)',steps:`۲ × ۳/۱۴ × ${fmt(v.r)} × (${fmt(v.r)} + ${fmt(v.height)})`,unit:'سانتی‌متر مربع'})}}},
+        cone:{name:'مخروط',calcs:{volume:{label:'حجم',fields:[['r','شعاع قاعده'],['height','ارتفاع عمودی']],run:v=>({value:PI*v.r*v.r*v.height/3,formula:'حجم مخروط = (عدد پی × شعاع × شعاع × ارتفاع) ÷ ۳',steps:`(۳/۱۴ × ${fmt(v.r)} × ${fmt(v.r)} × ${fmt(v.height)}) ÷ ۳`,unit:'سانتی‌متر مکعب'})},curved:{label:'مساحت جانبی',fields:[['r','شعاع قاعده'],['slant','ارتفاع مایل']],run:v=>{if(v.slant<=v.r)throw Error('ارتفاع مایل مخروط باید از شعاع قاعده بزرگ‌تر باشد.');return {value:PI*v.r*v.slant,formula:'مساحت جانبی مخروط = عدد پی × شعاع × ارتفاع مایل',steps:`۳/۱۴ × ${fmt(v.r)} × ${fmt(v.slant)}`,unit:'سانتی‌متر مربع'};}},surface:{label:'مساحت کل سطح',fields:[['r','شعاع قاعده'],['slant','ارتفاع مایل']],run:v=>{if(v.slant<=v.r)throw Error('ارتفاع مایل مخروط باید از شعاع قاعده بزرگ‌تر باشد.');return {value:PI*v.r*(v.r+v.slant),formula:'مساحت کل مخروط = عدد پی × شعاع × (شعاع + ارتفاع مایل)',steps:`۳/۱۴ × ${fmt(v.r)} × (${fmt(v.r)} + ${fmt(v.slant)})`,unit:'سانتی‌متر مربع'};}}}},
+        tetra:{name:'چهاروجهی منتظم',calcs:{volume:{label:'حجم',fields:[['side','اندازه یک ضلع']],run:v=>({value:Math.sqrt(2)*v.side**3/12,formula:'حجم چهاروجهی منتظم = (ضلع × ضلع × ضلع × ریشه دوم ۲) ÷ ۱۲',steps:`(${fmt(v.side)} × ${fmt(v.side)} × ${fmt(v.side)} × √۲) ÷ ۱۲`,unit:'سانتی‌متر مکعب'})},surface:{label:'مساحت کل سطح',fields:[['side','اندازه یک ضلع']],run:v=>({value:Math.sqrt(3)*v.side*v.side,formula:'مساحت کل سطح چهاروجهی منتظم = ضلع × ضلع × ریشه دوم ۳',steps:`${fmt(v.side)} × ${fmt(v.side)} × √۳`,unit:'سانتی‌متر مربع'})}}},
+        triangularPrism:{name:'منشور مثلثی (قاعده با سه ضلع)',calcs:{volume:{label:'حجم',fields:[['a','ضلع اول قاعده مثلث'],['b','ضلع دوم قاعده مثلث'],['c','ضلع سوم قاعده مثلث'],['length','طول منشور']],run:v=>{if(!isTri(v.a,v.b,v.c))throw Error('سه اندازه قاعده باید بتوانند یک مثلث بسازند.');const h=(v.a+v.b+v.c)/2;const area=Math.sqrt(h*(h-v.a)*(h-v.b)*(h-v.c));return {value:area*v.length,formula:'حجم منشور = مساحت قاعده مثلث × طول منشور؛ مساحت قاعده با فرمول هرون به دست می‌آید.',steps:`مساحت قاعده = √(${fmt(h)} × ${fmt(h-v.a)} × ${fmt(h-v.b)} × ${fmt(h-v.c)})؛ سپس × ${fmt(v.length)}`,unit:'سانتی‌متر مکعب'};}},surface:{label:'مساحت کل سطح',fields:[['a','ضلع اول قاعده مثلث'],['b','ضلع دوم قاعده مثلث'],['c','ضلع سوم قاعده مثلث'],['length','طول منشور']],run:v=>{if(!isTri(v.a,v.b,v.c))throw Error('سه اندازه قاعده باید بتوانند یک مثلث بسازند.');const h=(v.a+v.b+v.c)/2;const area=Math.sqrt(h*(h-v.a)*(h-v.b)*(h-v.c));const lateral=(v.a+v.b+v.c)*v.length;return {value:lateral+2*area,formula:'مساحت کل = (محیط قاعده × طول منشور) + (۲ × مساحت قاعده)',steps:`(${fmt(v.a)} + ${fmt(v.b)} + ${fmt(v.c)}) × ${fmt(v.length)} + ۲ × ${fmt(area)}`,unit:'سانتی‌متر مربع'};}}}}
+      }
+    };
+    function fmt(n){
+      // عددهای بسیار کوچک (مثلاً مساحت ضلع ۰/۰۰۰۰۰۰۱) نباید به «۰» گرد شوند
+      const opts = (n !== 0 && Math.abs(n) < 1e-6) ? {maximumSignificantDigits:6} : {maximumFractionDigits:6};
+      const v = (n !== 0 && Math.abs(n) < 1e-6) ? n : Number(n.toFixed(6));
+      return v.toLocaleString('fa-IR', opts).replace(/٫/g,'/');
+    }
+    function updateGeometryShapes(){
+      const cat=document.getElementById('geometry-category').value, shape=document.getElementById('geometry-shape');
+      shape.innerHTML=''; Object.entries(GEOMETRY[cat]).forEach(([key,item])=>{const o=document.createElement('option');o.value=key;o.textContent=item.name;shape.appendChild(o);});
+      updateGeometryCalculations();
+    }
+    function updateGeometryCalculations(){
+      const cat=document.getElementById('geometry-category').value, key=document.getElementById('geometry-shape').value;
+      const select=document.getElementById('geometry-calculation'); select.innerHTML='';
+      Object.entries(GEOMETRY[cat][key].calcs).forEach(([id,item])=>{const o=document.createElement('option');o.value=id;o.textContent=item.label;select.appendChild(o);});
+      renderGeometryFields();
+    }
+    function renderGeometryFields(){
+      const cat=document.getElementById('geometry-category').value, shape=document.getElementById('geometry-shape').value, calc=document.getElementById('geometry-calculation').value;
+      const box=document.getElementById('geometry-fields'); box.innerHTML='';
+      const config=GEOMETRY[cat][shape].calcs[calc];
+      config.fields.forEach(([id,label],i)=>{const lab=document.createElement('label');lab.htmlFor='geometry-'+id;lab.textContent=label+' (سانتی‌متر)';box.appendChild(lab);const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.autocomplete='off';input.id='geometry-'+id;box.appendChild(input);});
+      document.getElementById('geometry-result').textContent='';
+    }
+    function addRow(box,cls,label,text){const d=document.createElement('div');if(cls)d.className=cls;if(label){const st=document.createElement('strong');st.textContent=label+' ';d.appendChild(st);}d.appendChild(document.createTextNode(text));box.appendChild(d);}
+    function calculateGeometry(){
+      const cat=document.getElementById('geometry-category').value, shape=document.getElementById('geometry-shape').value, calc=document.getElementById('geometry-calculation').value;
+      const config=GEOMETRY[cat][shape].calcs[calc], values={};
+      const result=document.getElementById('geometry-result');
+      result.classList.remove('is-error');
+      for(const [id,label] of config.fields){const num=parseNum(document.getElementById('geometry-'+id).value);if(!Number.isFinite(num)||num<=0){fail(result,'برای انجام محاسبه، هنوز همه اندازه‌های لازم وارد نشده‌اند. لطفاً اندازه‌های خواسته‌شده را کامل کنید. اندازه «'+label+'» را به‌صورت عددی بزرگ‌تر از صفر وارد کن.');return;}values[id]=num;}
+      try{
+        const answer=config.run(values);
+        if(!Number.isFinite(answer.value))throw Error('با این اندازه‌ها نتیجه قابل محاسبه نیست. اندازه‌ها را بررسی کن.');
+        result.textContent='';
+        addRow(result,'geometry-formula','فرمول:',answer.formula);
+        addRow(result,'','جای‌گذاری اندازه‌ها:',answer.steps);
+        addRow(result,'','نتیجه:',fmt(answer.value)+' '+answer.unit);
+        if(answer.note)addRow(result,'geometry-note','',answer.note);
+      }catch(error){fail(result,error.message||'اندازه‌ها را بررسی کن و دوباره تلاش کن.');}
+    }
+
+    updateUnitOptions();
+    updateGeometryShapes();
+
+  </script>
+  <script>setTheme(document.documentElement.getAttribute('data-theme'), false);</script>
+</body>
+</html>
